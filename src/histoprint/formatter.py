@@ -258,8 +258,8 @@ class BinFormatter:
         if scale == 0:
             scale = 1.0
 
-        # Calculate bin heights in characters
-        heights = [int(c // scale) for c in counts]
+        # Calculate bin heights in characters; negative contents are not drawn
+        heights = [max(int(c // scale), 0) for c in counts]
 
         # Decide whether to use composing characters
         for s in self.symbols[: len(counts)]:
@@ -435,13 +435,15 @@ class HistFormatter:
             # Make sure counts is a 2D array
             counts = counts[np.newaxis, ...]
 
-        # Get max or total counts in each bin
+        # Get max or total counts in each bin.
+        # Negative bin contents are not drawn, so they must not set the scale.
+        drawn_counts = np.clip(counts, 0, None)
         if self.bin_formatter.stack:
             # Bin content will be sum of all histograms
-            tot_c = np.sum(counts, axis=0)
+            tot_c = np.sum(drawn_counts, axis=0)
         else:
             # Bin content will be maximum of all histograms
-            tot_c = np.max(counts, axis=0)
+            tot_c = np.max(drawn_counts, axis=0)
 
         # Get bin lengths
         # Bin content will be divided by number of lines
