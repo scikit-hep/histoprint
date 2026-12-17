@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.2]
+
+### Fixed
+- Prevent negative entries from messing up the plot.
+
 ## [2.7.1]
 
 ### Fixed
