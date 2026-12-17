@@ -230,3 +230,43 @@ def test_empty_list_raises():
     """An empty input sequence must raise a clear ValueError (issue #159)."""
     with pytest.raises(ValueError, match="empty"):
         hp.print_hist([], file=io.StringIO())
+
+
+def _rendered_rows(hist, **kwargs):
+    out = io.StringIO()
+    hp.print_hist(hist, file=out, columns=40, use_color=False, **kwargs)
+    # rows after the axis line, without the legend
+    return [
+        line
+        for line in out.getvalue().splitlines()[1:]
+        if "_" in line or line.startswith("         ")
+    ]
+
+
+@pytest.mark.parametrize(
+    ("counts", "kwargs"),
+    [
+        ([-1.0, -2.0, -3.0], {}),
+        ([[4.0, 4.0], [-2.0, 1.0]], {"stack": True, "symbols": "=|"}),
+        ([[4.0, 4.0], [-1.0, 1.0]], {"symbols": "=|"}),
+    ],
+)
+def test_negative_bin_contents_stay_within_columns(counts, kwargs):
+    hist = (np.array(counts), np.linspace(0, 1, np.shape(counts)[-1] + 1))
+    for line in _rendered_rows(hist, **kwargs):
+        assert len(line) <= 40, line
+
+
+def test_negative_bin_contents_are_not_drawn():
+    hist = (np.array([[4.0, 4.0], [-1.0, 1.0]]), np.linspace(0, 1, 3))
+    rows = _rendered_rows(hist, symbols="=|")
+    half = len(rows) // 2
+    first_bin, second_bin = rows[:half], rows[half:]
+    # the second histogram only appears (as an overlay) in the bin where it is positive
+    assert all("╪" not in row for row in first_bin)
+    assert all("╪" in row for row in second_bin)
+
+
+def test_all_negative_histogram_draws_nothing():
+    rows = _rendered_rows((np.array([-1.0, -2.0, -3.0]), np.linspace(0, 1, 4)))
+    assert all("█" not in row for row in rows)
