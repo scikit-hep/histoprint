@@ -62,3 +62,35 @@ def test_root_label_field_mismatch():
     )
     assert result.exit_code == 1
     assert "label" in result.output.lower()
+
+
+def _edge_labels(output):
+    return [line.split("_")[0].strip() for line in output.splitlines() if " _" in line]
+
+
+def test_txt_constant_column_gets_a_nonzero_range(tmp_path):
+    """A column of identical values is shown in one widened range, like numpy.histogram."""
+    infile = tmp_path / "const.txt"
+    infile.write_text("5\n5\n5\n")
+    result = CliRunner().invoke(histoprint, [str(infile), "-c", "60", "-b", "2"])
+    assert result.exit_code == 0
+    assert _edge_labels(result.output) == ["4.500", "5.000", "5.500"]
+
+
+def test_txt_infinite_values_do_not_break_the_range(tmp_path):
+    """Infinite values are left out of the range instead of producing nan edges."""
+    infile = tmp_path / "inf.txt"
+    infile.write_text("1\n2\ninf\n3\n-inf\n")
+    result = CliRunner().invoke(histoprint, [str(infile), "-c", "60", "-b", "2"])
+    assert result.exit_code == 0
+    assert "nan" not in result.output
+    assert _edge_labels(result.output) == ["1.000", "2.000", "3.000"]
+
+
+def test_txt_without_finite_values_is_rejected(tmp_path):
+    """A text file with only infinite values gives the file-format error, not nan."""
+    infile = tmp_path / "allinf.txt"
+    infile.write_text("inf\n-inf\n")
+    result = CliRunner().invoke(histoprint, [str(infile), "-c", "60"])
+    assert result.exit_code != 0
+    assert "nan" not in result.output
