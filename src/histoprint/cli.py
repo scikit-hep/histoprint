@@ -163,12 +163,18 @@ def _bin_edges(kwargs, data):
         minval = np.inf
         maxval = -np.inf
         for d in data:
-            try:
-                minval = min(minval, np.nanmin(d))
-                maxval = max(maxval, np.nanmax(d))
-            except ValueError:
-                # Empty data?
-                pass
+            # Infinite (and nan) values cannot set the range; like numpy.histogram
+            # with explicit edges, they are simply not counted in any bin.
+            finite = np.asarray(d, dtype=float)
+            finite = finite[np.isfinite(finite)]
+            if finite.size > 0:
+                minval = min(minval, finite.min())
+                maxval = max(maxval, finite.max())
+        if minval == maxval:
+            # All values are equal: widen the range like numpy.histogram does,
+            # instead of drawing bins of zero width.
+            minval -= 0.5
+            maxval += 0.5
         bins = np.linspace(minval, maxval, bins + 1)
     return bins
 
@@ -212,6 +218,11 @@ def _histoprint_txt(infile, **kwargs):
 
     # Interpret bins
     bins = _bin_edges(kwargs, data)
+
+    # Without any finite values there is no range to show; let the dispatcher
+    # try the other formats and finally report the file-format error.
+    if not np.all(np.isfinite(np.asarray(bins, dtype=float))):
+        raise ValueError("No finite numeric range found in text input.")  # noqa: EM101 - internal control-flow signal
 
     # Print the histogram(s)
     _print_histograms(data, bins, **kwargs)
