@@ -216,6 +216,20 @@ def test_integer_edges():
     hp.print_hist(hist, file=io.StringIO(), columns=40, use_color=False)
 
 
+@pytest.mark.parametrize("scale", [100.0, 0.01])
+def test_summary_uses_original_bin_units(scale):
+    """The common exponent scales the tick labels only."""
+    edges = np.array([1, 2, 3]) * scale
+    formatter = HistFormatter(
+        edges, columns=48, lines=10, summary=True, use_color=False
+    )
+    lines = formatter.format_histogram([1, 1]).splitlines()
+
+    assert "x 10^" in lines[0]
+    assert lines[-2].split() == ["Avg:", f"{2 * scale:.2e}"]
+    assert lines[-1].split() == ["Std:", f"{0.5 * scale:.2e}"]
+
+
 def test_degenerate_edges_no_warning():
     """All-zero / degenerate edges must not emit numpy RuntimeWarnings."""
     f = io.StringIO()

@@ -488,7 +488,7 @@ class HistFormatter:
             hist_string.append(self.bin_formatter.format_bin(t, b, c, w))
 
         if self.summary:
-            hist_string.append(self.summarize(counts, top, bottom))
+            hist_string.append(self.summarize(counts, self.edges[:-1], self.edges[1:]))
         elif any(len(lab) > 0 for lab in self.labels):
             hist_string.append(self.summarize(counts, top, bottom, legend_only=True))
 

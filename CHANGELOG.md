@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Report the mean and standard deviation in the original bin units when the
+  axis labels use a common exponent.
+
 ## [2.7.2]
 
 ### Fixed
