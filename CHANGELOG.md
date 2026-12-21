@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Keep histogram bars visible when the title, ticks, or footer use all available lines.
+
 ## [2.7.2]
 
 ### Fixed
