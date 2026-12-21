@@ -397,6 +397,8 @@ class HistFormatter:
             # Make room for a legend at the bottom
             self.hist_lines -= 1
 
+        # The title and footer can exhaust the requested height.
+        self.hist_lines = max(1, self.hist_lines)
         if scale_bin_width:
             # Try to scale bins so the number of lines is
             # roughly proportional to the bin width
@@ -411,7 +413,7 @@ class HistFormatter:
         if line_scale == 0.0:
             line_scale = 1.0
         self.bin_lines = ((self.edges[1:] - self.edges[:-1]) // line_scale).astype(int)
-        self.bin_lines = np.where(self.bin_lines, self.bin_lines, 1)
+        self.bin_lines = np.maximum(self.bin_lines, 1)
         self.bin_formatter = BinFormatter(**kwargs)
 
     def format_histogram(self, counts):

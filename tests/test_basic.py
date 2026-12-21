@@ -267,6 +267,17 @@ def test_negative_bin_contents_are_not_drawn():
     assert all("╪" in row for row in second_bin)
 
 
+@pytest.mark.parametrize(
+    ("lines", "kwargs"),
+    [(5, {"summary": True}), (4, {"summary": True}), (2, {"title": "Short"})],
+)
+def test_short_plot_keeps_one_row_per_bin(lines, kwargs):
+    hist = (np.array([2.0, 2.0, 2.0]), np.array([0.0, 1.0, 3.0, 4.0]))
+    with np.errstate(divide="raise", invalid="raise"):
+        rows = _rendered_rows(hist, lines=lines, **kwargs)
+    assert sum("█" in row and "_" in row for row in rows) == 3
+
+
 def test_all_negative_histogram_draws_nothing():
     rows = _rendered_rows((np.array([-1.0, -2.0, -3.0]), np.linspace(0, 1, 4)))
     assert all("█" not in row for row in rows)
