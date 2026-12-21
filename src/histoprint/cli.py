@@ -306,9 +306,7 @@ def _histoprint_root(infile, **kwargs):
         kwargs["labels"] = [field.split("/")[-1] for field in fields]
     labels = kwargs.pop("labels")
 
-    # Explicit labels must cover every field; otherwise ``zip`` below would
-    # silently drop the trailing fields.
-    if len(labels) < len(fields):
+    if len(labels) != len(fields):
         click.echo(
             f"Got {len(labels)} label(s) for {len(fields)} field(s). "
             "Provide one label per field (or none to derive them).",
@@ -332,7 +330,7 @@ def _histoprint_root(infile, **kwargs):
                 pass
             else:
                 kwargs.pop("bins", None)  # Get rid of useless parameter
-                hp.print_hist(hist, **kwargs)
+                hp.print_hist(hist, labels=labels, **kwargs)
                 return
 
     data = []

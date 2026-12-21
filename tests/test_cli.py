@@ -52,13 +52,47 @@ def test_csv_happy_path():
     assert "nan" not in result.output
 
 
-def test_root_label_field_mismatch():
-    """Fewer explicit labels than fields errors instead of dropping fields."""
+@pytest.mark.parametrize(
+    ("args", "expected"), [([], "one"), (["-l", "Custom"], "Custom")]
+)
+def test_root_histogram_label(args, expected):
+    """A single histogram shows its field name or the supplied label."""
+    pytest.importorskip("uproot")
+    result = CliRunner().invoke(
+        histoprint, [str(DATA / "histograms.root"), "-f", "one", "-c", "60", *args]
+    )
+    assert result.exit_code == 0
+    assert expected in result.output
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["-f", "one", "-f", "two", "-l", "OnlyOne"],
+        ["-f", "one", "-l", "First", "-l", "Extra"],
+    ],
+)
+def test_root_label_field_mismatch(args):
+    """Reject both missing and surplus explicit labels before reading fields."""
     pytest.importorskip("uproot")
     runner = CliRunner()
     result = runner.invoke(
         histoprint,
-        [str(DATA / "histograms.root"), "-f", "one", "-f", "two", "-l", "OnlyOne"],
+        [str(DATA / "histograms.root"), *args],
     )
     assert result.exit_code == 1
-    assert "label" in result.output.lower()
+    assert "Provide one label per field" in result.output
+
+
+def test_root_tree_extra_label(tmp_path):
+    """Surplus labels on a TTree should not raise a strict zip ValueError."""
+    uproot = pytest.importorskip("uproot")
+    path = tmp_path / "tree.root"
+    with uproot.recreate(path) as root:
+        root.mktree("tree", {"a": "float64"})
+
+    result = CliRunner().invoke(
+        histoprint, [str(path), "-f", "tree/a", "-l", "First", "-l", "Extra"]
+    )
+    assert isinstance(result.exception, SystemExit)
+    assert "Provide one label per field" in result.output

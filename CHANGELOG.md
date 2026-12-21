@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Show explicit and default labels for single ROOT histograms and reject extra labels for ROOT fields.
+
 ## [2.7.2]
 
 ### Fixed
