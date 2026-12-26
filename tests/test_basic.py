@@ -148,6 +148,21 @@ def test_stack():
     assert out1.getvalue() == out2.getvalue()
 
 
+@pytest.mark.parametrize(
+    ("edges", "offset"),
+    [([1e6, 1e6 + 10, 1e6 + 20], 1.0), ([0.0, 1e-10, 2e-10], 1e-9)],
+)
+def test_overlay_rejects_different_bin_edges(edges, offset):
+    values = np.array([1, 2])
+    first = ensure_plottable_histogram((values, np.asarray(edges)))
+    second = ensure_plottable_histogram((values, np.asarray(edges) + offset))
+
+    with pytest.raises(
+        ValueError, match="All histograms must share the same bin edges"
+    ):
+        hp.print_hist([first, second], file=io.StringIO())
+
+
 def test_rich_histogram():
     """Test updating the values of a histogram object."""
     rich = pytest.importorskip("rich")
