@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Show explicit and default labels for single ROOT histograms and reject extra labels for ROOT fields.
 - Reject mismatched bin edges instead of overlaying counts from different bins.
+- The CLI picks a usable bin range for constant columns and for data with infinite values.
 
 ## [2.7.2]
 
