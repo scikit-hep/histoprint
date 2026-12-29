@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Report the mean and standard deviation in the original bin units when the
   axis labels use a common exponent.
+- Show explicit and default labels for single ROOT histograms and reject extra labels for ROOT fields.
+- Reject mismatched bin edges instead of overlaying counts from different bins.
 
 ## [2.7.2]
 

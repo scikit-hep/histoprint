@@ -586,7 +586,8 @@ def get_count_edges(hist):
         for other_edges in (
             get_plottable_protocol_bin_edges(h.axes[0]) for h in hist[1:]
         ):
-            if not np.allclose(edges, other_edges):
+            # Keep the previous assert_allclose tolerances when checking bins.
+            if not np.allclose(edges, other_edges, rtol=1e-7, atol=0):
                 msg = "All histograms must share the same bin edges"
                 raise ValueError(msg)
 
